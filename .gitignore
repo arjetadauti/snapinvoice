@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env
 .env.*
+!.env.example
 # SQLite database: one local file, never committed
 *.db
 *.db-journal

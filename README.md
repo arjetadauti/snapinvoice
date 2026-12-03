@@ -22,6 +22,10 @@ npm run dev
 - Back end health check: http://localhost:3000/health (answers `{"status":"ok","database":"ok"}`)
 - Database tables: `npm install` creates `api/prisma/snapinvoice.db` with all tables. To look at them, run `npm run db:studio`.
 
+## Secrets (API keys)
+
+Copy `api/.env.example` to `api/.env` and fill in your own values. `api/.env` is git-ignored and must never be committed. The project starts without it; you only need it for the AI features.
+
 ## What's inside
 - `web/`: front end (React + TypeScript + Vite), currently just the landing page
 - `api/`: back end (Express + TypeScript), Prisma data models and migrations, SQLite database

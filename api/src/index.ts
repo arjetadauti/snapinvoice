@@ -1,3 +1,4 @@
+import "./env.js"; // must be first: loads api/.env before anything reads process.env
 import express from "express";
 import { prisma } from "./db.js";
 

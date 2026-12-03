@@ -24,7 +24,9 @@ snapinvoice/
 ├── docs/                 business docs, brand, rules, stack, data model
 │   └── brand/            logo files (SVG)
 ├── api/                  back end
+│   ├── src/env.ts        loads api/.env (must be imported first)
 │   ├── src/index.ts      Express app, routes (/health)
+│   ├── .env.example      which secrets exist (copy to .env)
 │   ├── src/db.ts         shared Prisma client
 │   └── prisma/
 │       ├── schema.prisma data models
@@ -51,6 +53,7 @@ New migration after editing the schema: `npm run db:migrate:new -w @snapinvoice/
 - Use the brand tokens in `web/src/index.css` (`--green`, `--navy`, `--paper`), never new colours. Fonts: Space Grotesk (headings), Inter (text and numbers).
 - Money is `Decimal`, never float.
 - Every schema change = a new Prisma migration and an update to `docs/data-model.md`.
-- Never commit `*.db` files or `.env`.
+- Never commit `*.db` files or `.env`. Secrets live in `api/.env` (git-ignored); list every new variable, without its value, in `api/.env.example`.
+- Never put an API key in code, docs, commits or chat.
 - Tone in any UI copy: clear, precise, calm. Never promise "100% automatic".
 - Keep to the current weekend's scope: don't add endpoints or screens that weren't asked for.

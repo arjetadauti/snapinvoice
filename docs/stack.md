@@ -20,6 +20,10 @@
   - back end: http://localhost:3000, health check at http://localhost:3000/health
 - The database is the file `api/prisma/snapinvoice.db`. It's created by the migrations and is **never committed** (see `.gitignore`).
 
+## Secrets
+- Stored in `api/.env`, loaded by `api/src/env.ts` with **dotenv**. The file is git-ignored; `api/.env.example` lists the variable names without values.
+- `ANTHROPIC_API_KEY`: the Claude API key for reading invoices. Not needed when signed in with `ant auth login`.
+
 ## Later (not in this weekend)
 - AI reading of invoices: a vision model called from the back end.
 - File storage for invoice photos: local folder in development, cloud storage in production.
