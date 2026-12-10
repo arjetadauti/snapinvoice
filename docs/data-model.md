@@ -22,6 +22,7 @@ The code version is [`api/prisma/schema.prisma`](../api/prisma/schema.prisma), a
 | **VatLine** | One VAT rate on a document (an invoice can have 18% and 5%) | belongs to one Document | Rule 4 (the maths must add up) |
 | **ClientQuestion** | "Ask client": a question from the accountant about one document, and the business's answer | belongs to one Document; asked by a User | Flow 3, step 5 |
 | **Export** | One exported file for one month, in the office's program format | belongs to one Period; made by a User | Flow 3, steps 6–7 |
+| **Session** | A signed-in browser session (express-session + Passport). The browser only holds a random id in an httpOnly cookie | stands alone; `data` holds the signed-in user's id | Sign-in (Weekend 3) |
 | **AuditLog** | Who did what and why (month unlocked, link reset, ...) | belongs to one Office; optional User | Rule 6 (unlocks are logged), admin can't read data silently |
 
 ### Document status
@@ -34,6 +35,7 @@ Only `APPROVED` documents go into an export (rule 2).
 - **AI confidence per field** is stored as JSON in `Document.fieldConfidence` (e.g. `{"totalAmount": 0.62}`). A low value = an orange field (rule 3).
 - **Partners belong to a client business**, not to the office, because in WinGK you choose the company first, so partner codes are kept per company (to confirm with the accountants).
 - **No separate table for the "business client" role**: the business doesn't log in, it only has an UploadLink.
+- **Document.extractionNote** says why the AI could not read a document (no API key, unreadable photo), so the accountant knows to type the fields.
 - **IDs are text (`cuid`)**, so upload links and URLs don't reveal how many documents exist.
 
 ## Same model for dbdiagram.io
@@ -139,6 +141,7 @@ Table Document {
   totalAmount decimal
   currency varchar
   fieldConfidence varchar [note: 'JSON']
+  extractionNote varchar
   duplicateOfId varchar [ref: > Document.id]
   approvedById varchar [ref: > User.id]
   approvedAt datetime
@@ -192,7 +195,18 @@ Table AuditLog {
   reason varchar
   createdAt datetime
 }
+
+Table Session {
+  id varchar [pk]
+  sid varchar [unique]
+  data varchar
+  expiresAt datetime
+}
 ```
+
+## Migrations
+1. `20261117184407_init`: all tables (Weekend 2).
+2. `20261210133748_auth_sessions_and_extraction_note`: the `Session` table and `Document.extractionNote` (Weekend 3: sign-in and Flow 1).
 
 ## Changing the model
 1. Edit `api/prisma/schema.prisma`.

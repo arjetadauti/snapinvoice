@@ -7,3 +7,6 @@ dist/
 *.db
 *.db-journal
 .DS_Store
+
+# Uploaded invoice files (originals): local only
+api/uploads/

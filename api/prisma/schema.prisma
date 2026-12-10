@@ -228,6 +228,7 @@ model Document {
   totalAmount       Decimal?
   currency          String? // EUR, MKD, ...
   fieldConfidence   String? // JSON: { "totalAmount": 0.62, ... }; low = orange
+  extractionNote    String? // why the AI could not read it (shown to the accountant)
 
   duplicateOfId String?
   approvedById  String?
@@ -317,4 +318,15 @@ model AuditLog {
   user   User?  @relation(fields: [userId], references: [id])
 
   @@index([officeId, createdAt])
+}
+
+// ---------- Sign-in sessions ----------
+
+// Server-side sessions for signed-in users (express-session + Passport).
+// The browser only holds a random session id in an httpOnly cookie.
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime
 }

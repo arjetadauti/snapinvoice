@@ -10,12 +10,15 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "postinstall": "npm run db:migrate",
+    "postinstall": "npm run db:migrate && npm run db:seed",
     "dev": "concurrently -k -n api,web -c green,blue \"npm run dev -w @snapinvoice/api\" \"npm run dev -w @snapinvoice/web\"",
     "build": "npm run build -w @snapinvoice/api && npm run build -w @snapinvoice/web",
     "typecheck": "npm run typecheck -w @snapinvoice/api && npm run build -w @snapinvoice/web",
     "db:migrate": "npm run db:migrate -w @snapinvoice/api",
-    "db:studio": "npm run db:studio -w @snapinvoice/api"
+    "db:studio": "npm run db:studio -w @snapinvoice/api",
+    "db:seed": "npm run db:seed -w @snapinvoice/api",
+    "db:reset": "npm run db:reset -w @snapinvoice/api",
+    "test": "npm run test -w @snapinvoice/api"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

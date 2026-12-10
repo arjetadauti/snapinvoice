@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { useAuth } from './auth'
 import { Logo } from './Logo'
 
 const steps = [
@@ -7,11 +9,27 @@ const steps = [
 ]
 
 export default function App() {
+  const { user } = useAuth()
   return (
     <div className="page">
       <header className="header">
         <Logo />
-        <span className="badge">For accounting offices in Kosovo and North Macedonia</span>
+        <nav className="nav">
+          {user ? (
+            <Link className="btn btn-primary" to="/app">
+              Open SnapInvoice
+            </Link>
+          ) : (
+            <>
+              <Link className="btn" to="/signin">
+                Sign in
+              </Link>
+              <Link className="btn btn-primary" to="/signup">
+                Create account
+              </Link>
+            </>
+          )}
+        </nav>
       </header>
 
       <main>
@@ -26,7 +44,9 @@ export default function App() {
             them into ready-to-import data for their accountant, so accountants stop typing invoices
             by hand.
           </p>
-          <p className="soon">Coming soon. Free 30-day trial for the first offices.</p>
+          <p className="soon">
+            <span className="badge">For accounting offices in Kosovo and North Macedonia</span> Free for 30 days.
+          </p>
 
           <div className="preview" aria-hidden="true">
             <div className="preview-row preview-head">
