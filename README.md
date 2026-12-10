@@ -42,7 +42,7 @@ Test logins (local testing only), all with the password `SnapInvoice-test-2026`:
 
 Upload links from the seed: http://localhost:5173/u/demo-furra-dardania and http://localhost:5173/u/demo-kafe-ura
 
-Things to try that must fail: approve when net + VAT ≠ total, approve the duplicate invoice F-2026/1150 as Arben, open one of Blerta's documents as Arben, or open http://localhost:3000/api/clients while signed out.
+Things to try that must fail: approve when net + VAT ≠ total, approve the duplicate invoice F-2026/1150 as Arben, open one of Blerta's documents as Arben, or open http://localhost:3000/api/clients in a private window (signed out). Browsers share the sign-in cookie across localhost ports, so a normal tab is still signed in.
 
 ## Tests
 
