@@ -2,36 +2,98 @@
 
 # SnapInvoice
 
-**SnapInvoice lets small businesses photograph their invoices with a phone, and AI turns them into ready-to-import data for their accountant, so accountants stop typing invoices by hand.**
+**Small businesses photograph their invoices with a phone, AI reads them, and their accountant checks and approves the data instead of typing it by hand.**
 
-For accounting offices and their small-business clients in Kosovo and North Macedonia.
+> 🚧 **Work in progress.** The core flow (upload → AI reading → human check → approval) works locally. Exporting to accounting programs is next. Not deployed yet.
 
-## Start the project (3 commands)
+## About the project
+
+Accountants in Kosovo and North Macedonia who keep the books for small businesses spend **3–4 working days every month** typing paper invoices and receipts into their accounting program. Both accountants I interviewed described the same thing: piles of paper at deadline time, late nights, and taking the office computer home at weekends.
+
+SnapInvoice moves that typing to AI and keeps the accountant in control:
+
+- **Client businesses** open a personal upload link on their phone and photograph each invoice. No app, no account.
+- **AI** reads the supplier, tax number, invoice number, date, amounts and VAT, and says how sure it is of each field.
+- **Accountants** see the photo next to the fields, fix anything highlighted, and approve. Nothing is approved without a human check.
+
+It is built for small accounting offices and their small-business clients. The business background, interviews, brand and rules are in [`docs/`](docs/).
+
+## Current features
+
+What works today when you run it locally:
+
+- **Office accounts:** sign up as office owner, sign in and sign out, with server-side sessions in an httpOnly cookie.
+- **Roles and access:** owners see every client business of their office; accountants see only the businesses assigned to them; no one sees another office's data. Checked in the back end on every request.
+- **Client businesses:** the owner adds a business (name, NUI/EDB tax number, VAT status) and gets its personal upload link.
+- **Phone upload page:** the business takes or chooses photos or PDFs, previews them and sends them. Files are checked by their real content (JPG, PNG, WEBP, PDF, max 10 MB).
+- **AI reading:** with a Claude API key set, each upload is read in the background into structured fields with a confidence score per field. Without a key, the accountant types the fields.
+- **Review screen:** photo on the left, fields on the right. Uncertain fields (confidence below 0.8) are orange and must be confirmed before approval.
+- **Business rules on approval:** net + VAT must equal the total (within €0.02), duplicates are blocked, the document goes into the month of its invoice date, and the supplier is linked to a partner record ("New partner" if new).
+- **Plan limits:** uploads are refused when the trial is over or the month's document limit is reached.
+- **Automated tests** for sign-in, roles, access and the approval rules.
+
+## In progress / Roadmap
+
+- [x] Business research, accountant interviews, brand book, rules and flows
+- [x] Data model and database migrations
+- [x] Sign-up, sign-in and roles (owner, accountant)
+- [x] Add client businesses with personal upload links
+- [x] Phone upload page for client businesses
+- [x] AI reading of invoice fields with per-field confidence
+- [x] Review and approval screen with business rules enforced in the back end
+- [ ] Export an approved month as Excel/CSV in the WinGK import format, then lock the month
+- [ ] Unlock a locked month (owner only, logged)
+- [ ] "Ask client" questions on a document
+- [ ] Monthly reminder to businesses and trial-ending reminder to offices
+- [ ] Match suppliers to WinGK partner codes and remember them
+- [ ] Invite accountants and assign client businesses in the app
+- [ ] Reset upload links, multi-page documents
+- [ ] Subscription plans and payments
+- [ ] Deploy a hosted demo
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Front end | React 19, TypeScript, Vite, React Router |
+| Back end | Node.js, Express 5, TypeScript, Passport (sessions), Zod, Multer |
+| Database | SQLite through Prisma 6 (migrations and seed data) |
+| AI | Claude API (Anthropic SDK) with structured output |
+| Tests | Vitest and Supertest |
+| Repo | npm workspaces (`api/` and `web/`) |
+
+Why each was chosen: [docs/stack.md](docs/stack.md).
+
+## Getting started
 
 You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 20.19 or newer. The commands work in PowerShell, macOS Terminal and Linux.
 
 ```bash
-git clone https://github.com/arjetadauti/snapinvoice.git; cd snapinvoice
+git clone https://github.com/arjetadauti/snapinvoice.git
+cd snapinvoice
 npm install
 npm run dev
 ```
 
+`npm install` also creates the local SQLite database (`api/prisma/snapinvoice.db`) and fills it with test data.
+
+- App: http://localhost:5173
+- API health check: http://localhost:3000/health
+
 **Windows:** if `npm` says "running scripts is disabled on this system", run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again.
 
-- Landing page: http://localhost:5173
-- Back end health check: http://localhost:3000/health (answers `{"status":"ok","database":"ok"}`)
-- Database tables: `npm install` creates `api/prisma/snapinvoice.db` with all tables and test data. To look at them, run `npm run db:studio`.
+### Environment variables
 
-## Try Flow 1
+The app starts without any setup: on first start it creates `api/.env` with a random `SESSION_SECRET`. To switch on AI reading, add your own Claude API key there. All variables are listed in [`api/.env.example`](api/.env.example). `api/.env` is git-ignored.
 
-**Flow 1:** a client business photographs an invoice through its personal link, SnapInvoice reads it, and the accountant checks the fields and approves it into the right month. Details: [docs/flow-1.md](docs/flow-1.md).
+### Try it
 
-1. Open http://localhost:5173 and click **Create account** (you become the office owner), or sign in with a test login below.
-2. **Add client business**, then **Open** its upload link. It's the page the business sees on the phone.
-3. Upload an invoice photo. Samples are in `api/prisma/seed-files/`.
-4. Back in the app, open the business, click **Check**, fill in or fix the fields, and **Approve**.
+1. Open http://localhost:5173 and click **Create account**, or sign in with a test login below.
+2. **Add client business**, then open its upload link. That is the page the business sees on the phone.
+3. Upload an invoice photo. Sample invoices are in `api/prisma/seed-files/`.
+4. Back in the app, open the business, click **Check**, fix the fields and **Approve**.
 
-Test logins (local testing only), all with the password `SnapInvoice-test-2026`:
+Test logins from the seed data (local only), all with the password `SnapInvoice-test-2026`:
 
 | Role | Email | Sees |
 |---|---|---|
@@ -40,34 +102,46 @@ Test logins (local testing only), all with the password `SnapInvoice-test-2026`:
 | Accountant | `blerta@demo.snapinvoice.test` | Only Кафе Ура |
 | Owner of another office | `owner@other.snapinvoice.test` | Only Other Client |
 
-Upload links from the seed: http://localhost:5173/u/demo-furra-dardania and http://localhost:5173/u/demo-kafe-ura
+Things that should be refused: approving when net + VAT ≠ total, approving the duplicate invoice F-2026/1150, or opening another accountant's document.
 
-Things to try that must fail: approve when net + VAT ≠ total, approve the duplicate invoice F-2026/1150 as Arben, open one of Blerta's documents as Arben, or open http://localhost:3000/api/clients in a private window (signed out). Browsers share the sign-in cookie across localhost ports, so a normal tab is still signed in.
-
-## Tests
+### Other commands
 
 ```bash
-npm test
+npm test            # back-end tests on a fresh temporary database
+npm run typecheck   # type-check api and web
+npm run build       # production build of api and web
+npm run db:studio   # browse the database tables
+npm run db:reset    # start again with clean test data (stop npm run dev first)
 ```
-Runs the back-end tests on a fresh temporary database. They check that signed-out requests are refused (401), that an invoice is approved only when net + VAT = total, and the role, access and duplicate rules.
 
-Start again with clean test data: `npm run db:reset` (stop `npm run dev` first).
+## Project structure
 
-## Secrets (API keys)
+```
+snapinvoice/
+├── api/                  back end (Express + TypeScript)
+│   ├── src/
+│   │   ├── routes/       auth, clients, documents, upload
+│   │   ├── services/     AI extraction, business rules, access, file storage
+│   │   └── auth/         Passport sign-in and route guards
+│   ├── prisma/           schema, migrations, seed data and sample invoices
+│   └── tests/            API tests (Vitest + Supertest)
+├── web/                  front end (React + TypeScript + Vite)
+│   └── src/
+│       ├── pages/        sign-up, sign-in, clients, upload, review
+│       └── components/
+├── docs/                 business, brand, rules and flows, stack, data model
+└── screenshots/          screenshots for this README
+```
 
-Copy `api/.env.example` to `api/.env` and fill in your own values. `api/.env` is git-ignored and must never be committed. The project starts without it: on first start it creates `api/.env` with a random `SESSION_SECRET`. Add `ANTHROPIC_API_KEY` there to switch on automatic reading of invoices. Without it, the accountant types the fields.
+## Screenshots
 
-## What's inside
-- `web/`: front end (React + TypeScript + Vite): landing page, sign-up/sign-in, Flow 1 screens
-- `api/`: back end (Express + TypeScript), Prisma data models and migrations, SQLite database
-- `docs/`: the business behind the code (start here)
+_Coming soon._ Screenshots of the upload page and the review screen will go in [`screenshots/`](screenshots/).
 
-## Docs
-- [Business: problem, big picture, market, model](docs/business.md)
+## Documentation
+
+- [Business: problem, customers, market, pricing](docs/business.md)
 - [Brand book](docs/brand-book.md)
 - [Business rules and flows](docs/rules-and-flows.md)
+- [Flow 1: from invoice photo to approved data](docs/flow-1.md)
 - [Stack](docs/stack.md)
 - [Data model](docs/data-model.md)
-- [Flow 1](docs/flow-1.md)
-
-_Weekend 1: the business. Weekend 2: the frame. Weekend 3: sign-up, sign-in, roles and Flow 1._

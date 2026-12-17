@@ -10,3 +10,22 @@ dist/
 
 # Uploaded invoice files (originals): local only
 api/uploads/
+
+# Build and test output
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor files
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local screenshot exports (only the screenshots/ folder is committed)
+/*.pdf
