@@ -135,7 +135,25 @@ snapinvoice/
 
 ## Screenshots
 
-_Coming soon._ Screenshots of the upload page and the review screen will go in [`screenshots/`](screenshots/).
+**Landing page**
+
+<img src="screenshots/landing-page.png" width="720" alt="SnapInvoice landing page">
+
+**The business uploads an invoice from its phone** (personal link, no account)
+
+<img src="screenshots/upload-on-phone.png" width="300" alt="Upload page on a phone with one invoice photo ready to send">
+
+**The accountant checks the AI's reading:** photo on the left, fields on the right. The AI was not sure about the total, so it is orange and must be confirmed.
+
+<img src="screenshots/review-uncertain-field.png" width="720" alt="Review screen with the total field highlighted in orange">
+
+**Business rule enforced:** approval is refused when net + VAT does not equal the total.
+
+<img src="screenshots/rule-totals-must-add-up.png" width="720" alt="Review screen refusing approval because net plus VAT is 48.00, not 58.00">
+
+**Approved:** saved in the month of the invoice date, supplier marked as a new partner.
+
+<img src="screenshots/approved.png" width="720" alt="Approved document with read-only fields">
 
 ## Documentation
 
@@ -145,3 +163,7 @@ _Coming soon._ Screenshots of the upload page and the review screen will go in [
 - [Flow 1: from invoice photo to approved data](docs/flow-1.md)
 - [Stack](docs/stack.md)
 - [Data model](docs/data-model.md)
+
+---
+
+© 2026 Arjeta Dauti. All rights reserved.
