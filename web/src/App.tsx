@@ -53,7 +53,7 @@ export default function App() {
               <span>Supplier</span><span>Invoice no.</span><span>Date</span><span className="num">VAT</span><span className="num">Total</span>
             </div>
             <div className="preview-row">
-              <span>Viva Fresh</span><span>F-2026/1184</span><span>03.11.2026</span><span className="num">7.32</span><span className="num">48.00</span>
+              <span>Agro Lumi Sh.p.k.</span><span>F-2026/1184</span><span>03.11.2026</span><span className="num">7.32</span><span className="num">48.00</span>
             </div>
             <div className="preview-row">
               <span>ТЕХНОМАРКЕТ ДООЕЛ</span><span>0457/26</span><span>05.11.2026</span><span className="num">549.15</span><span className="num flag">3,600.00</span>
